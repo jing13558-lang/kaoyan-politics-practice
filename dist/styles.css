@@ -20,4 +20,8 @@
 #final-detail{font-size:11px;color:#638573}
 .score-summary-mark{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#2f936c;color:white;font-size:24px;flex:none}
 @media(max-width:580px){.toolbar{gap:8px}.toolbar-label{line-height:1.4}.reset-button{padding:7px 8px;font-size:10px;white-space:nowrap}.performance-card{max-width:360px}}
-.result-next{margin-top:14px}
+.number-grid button.answered:not(.active){background:#e9edf2;color:#40566e;border-color:#c8d4e1}
+.dot.answered{background:#778da6}
+.result.preview{background:#f5f8f6;border:1px solid #dce7df}
+.submission-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid #e9ece7;color:#536b67;font-size:14px}
+.submission-row[hidden]{display:none}

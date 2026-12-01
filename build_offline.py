@@ -1,6 +1,7 @@
 """Build a self-contained HTML file that can be opened directly from disk."""
 
 import json
+import re
 from pathlib import Path
 
 
@@ -16,6 +17,7 @@ def replace_once(source: str, old: str, new: str) -> str:
 
 
 html = (DIST / "index.html").read_text(encoding="utf-8")
+html = re.sub(r'((?:href|src)="(?:styles\.css|app\.js))\?[^" ]+"', r'\1"', html)
 css = (DIST / "styles.css").read_text(encoding="utf-8")
 js = (DIST / "app.js").read_text(encoding="utf-8")
 papers = json.loads((DIST / "papers.json").read_text(encoding="utf-8"))
