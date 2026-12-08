@@ -141,11 +141,28 @@ function submitPaper(){
   if(activePaper().questions.some(q=>q.number===current))renderObjective();
   $('score-summary').scrollIntoView({behavior:'smooth',block:'start'});
 }
+// The supplied PDFs mix the material excerpt and the numbered prompts in one field.
+function splitEssayContent(value){
+  const text=String(value??'').trim().replace(/^结合材料(?:回答|分析)问题\s*[:：]\s*/,'');
+  const first=text.search(/[（(]\s*1\s*[）)]/);
+  if(first<0)return {material:'',prompts:text};
+  const material=text.slice(0,first).trim().replace(/^(?:材料概述|材料节选)\s*[:：]\s*/,'');
+  const prompts=text.slice(first).replace(/\s*([（(]\s*[1-9]\s*[）)])/g,'\n$1').trim();
+  return {material,prompts};
+}
+function essaySource(paperYear,number){
+  if(paperYear===2015)return 'https://bu.cnies.org/posts/graduate-entrance/politics/real/2015-politics/#:~:text='+encodeURIComponent('题目 '+number+'（材料分析题）');
+  return 'https://www.guojiya.cn/exam/neem_politics_'+paperYear+'#:~:text='+encodeURIComponent('第 '+number+' 题 · 材料分析');
+}
 function renderEssay(){
   const q=activePaper().essays.find(item=>item.number===current);
   $('section-name').textContent='分析题';
-  const content=q.content.replace(/\s*(\(\d+\))/g,'\n$1').trim();
-  $('question-card').innerHTML=`<div class="question-meta"><span class="question-tag multi">分析题</span><span class="year-pill">${year} 年</span><span>${escapeHTML(q.subject)}</span><span>·</span><span>${escapeHTML(q.topic)}</span><span class="question-count">${current} / 38</span></div><h2>第 ${current} 题</h2><div class="analysis-intro">PDF 中的分析题材料是节选或概述，未附标准答案，因此无法准确自动判定对错。这里可阅读题目并保存自己的作答。</div><div class="analysis-prompt essay-content">${escapeHTML(content)}</div><p class="selection-hint" style="margin:23px 0 9px">我的作答</p><textarea id="essay-answer" class="analysis-text" placeholder="在这里写下你的思路或答案……">${escapeHTML(paperState().essays[current]||'')}</textarea><div class="action-row"><button type="button" class="submit" id="save-essay">保存作答</button><span id="save-status" class="save-status"></span></div>`;
+  const {material,prompts}=splitEssayContent(q.content);
+  const materialBlock=material
+    ? `<div class="analysis-prompt essay-content">${escapeHTML(material)}</div>`
+    : '<p>题库未收录本题材料，请打开原题查看。</p>';
+  const source=essaySource(year,current);
+  $('question-card').innerHTML=`<div class="question-meta"><span class="question-tag multi">分析题</span><span class="year-pill">${year} 年</span><span>${escapeHTML(q.subject)}</span><span>·</span><span>${escapeHTML(q.topic)}</span><span class="question-count">${current} / 38</span></div><h2>第 ${current} 题</h2><section aria-labelledby="essay-material-title"><h3 id="essay-material-title">材料（节选或概述）</h3>${materialBlock}<p class="selection-hint"><a href="${escapeHTML(source)}" target="_blank" rel="noopener noreferrer">查看原题材料 ↗</a>（外部页面，可能包含参考答案）</p></section><section aria-labelledby="essay-prompts-title"><h3 id="essay-prompts-title">小问</h3><div class="essay-content">${escapeHTML(prompts)}</div></section><p class="selection-hint" style="margin:23px 0 9px">我的作答</p><textarea id="essay-answer" class="analysis-text" placeholder="在这里写下你的思路或答案……">${escapeHTML(paperState().essays[current]||'')}</textarea><div class="action-row"><button type="button" class="submit" id="save-essay">保存作答</button><span id="save-status" class="save-status"></span></div>`;
   $('save-essay').addEventListener('click',()=>{paperState().essays[current]=$('essay-answer').value;save();$('save-status').textContent='已保存在本机浏览器';});
 }
 function render(){
